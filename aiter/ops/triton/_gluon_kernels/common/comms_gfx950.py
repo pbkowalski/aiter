@@ -527,6 +527,7 @@ def store_rmsnorm_row(
     V: gl.constexpr,
     QUANT: gl.constexpr,
     W: gl.constexpr,
+    MX_TIE_DOWN: gl.constexpr = False,
 ):
     """Stores row t: the MXFP8 of y (if QUANT) and the new residual bf16(s). A quad of
     lanes holds a group of 32 columns. The scale is mx_e8m0_scale(amax, 8)."""
@@ -544,6 +545,11 @@ def store_rmsnorm_row(
             am = gl.maximum(am, quad_xor(am, 1), propagate_nan=_NAN_ALL)
             am = gl.maximum(am, quad_xor(am, 2), propagate_nan=_NAN_ALL)
             sb = mx_e8m0_scale(am, 8)
+            if MX_TIE_DOWN:
+                # Match per_1x32_mx_quant_hip at exactly 1.75 * 2^k.
+                bits = am.to(gl.uint32, bitcast=True)
+                tie = (bits & 0x7FFFFF) == 0x600000
+                sb = gl.where(tie & (sb > 0) & (sb < 254), sb - 1, sb)
             # y / 2^(sb - 127) with ldexp: 2^-127 (sb 254) is not a normal fp32 value.
             n = 127 - sb.to(gl.int32)
             q = ()

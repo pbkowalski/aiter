@@ -798,7 +798,9 @@ def _all_reduce_rmsnorm_moe_route_kernel(
                 )
                 for o_d in gl.static_range(1, WORLD):
                     st4(bufs[o_d], o_ag + (o_j * A + tid) * 4, cw, act, W)
-        store_rmsnorm_row(s, y, xq, xs, res_out, t, act, A, HIDDEN, V, QUANT, W)
+        store_rmsnorm_row(
+            s, y, xq, xs, res_out, t, act, A, HIDDEN, V, QUANT, W, True
+        )
         for q_i in gl.static_range(NP * V):
             gl.amd.cdna4.buffer_store(
                 sent, own, o_offs[q_i][:, None] + k4, mask=act[:, None] & (k4 < 4)
@@ -967,7 +969,19 @@ def _all_reduce_rmsnorm_moe_route_kernel(
                         W,
                     )
                 store_rmsnorm_row(
-                    rs_, ry, xq, xs, res_out, tc, live, A, HIDDEN, V, QUANT, W
+                    rs_,
+                    ry,
+                    xq,
+                    xs,
+                    res_out,
+                    tc,
+                    live,
+                    A,
+                    HIDDEN,
+                    V,
+                    QUANT,
+                    W,
+                    True,
                 )
                 for r_j in gl.static_range(V):
                     gl.amd.cdna4.buffer_store(
