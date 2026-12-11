@@ -5,11 +5,14 @@
       "Q",
       "SW",
       "SHUF",
+      "BS",
+      "P",
       "DT"
     ],
     "attn_3d": [
       "D",
-      "Q"
+      "Q",
+      "DT"
     ],
     "reduce": [
       "D"
@@ -21,13 +24,29 @@
     ]
   },
   "attn_2d": {
-    "D_EQ_192.Q_LEQ_1.SW.DT_bf16_bf16": {
+    "D_EQ_192.Q_LEQ_1.SW.BS_EQ_1.DT_bf16_bf16": {
       "BLOCK_M": 16,
       "num_warps": 4,
       "num_stages": 2,
       "waves_per_eu": 1,
-      "TILE_SIZE_MIN": 32,
-      "TILE_SIZE_MAX": 32
+      "TILE_SIZE_MIN": 64,
+      "TILE_SIZE_MAX": 64
+    },
+    "D_EQ_192.Q_LEQ_1.SW.BS_EQ_16.P_LEQ_1.DT_bf16_bf16": {
+      "BLOCK_M": 16,
+      "num_warps": 4,
+      "num_stages": 2,
+      "waves_per_eu": 1,
+      "TILE_SIZE_MIN": 64,
+      "TILE_SIZE_MAX": 64
+    },
+    "D_EQ_192.Q_LEQ_1.SW.BS_EQ_64.DT_bf16_bf16": {
+      "BLOCK_M": 16,
+      "num_warps": 4,
+      "num_stages": 2,
+      "waves_per_eu": 1,
+      "TILE_SIZE_MIN": 64,
+      "TILE_SIZE_MAX": 64
     },
     "D_LEQ_128.Q_LEQ_1.SW": {
       "BLOCK_M": 16,
@@ -284,7 +303,7 @@
     }
   },
   "attn_3d": {
-    "D_EQ_192": {
+    "D_EQ_192.DT_bf16_bf16": {
       "BLOCK_M": 16,
       "num_warps": 2,
       "num_stages": 1,
@@ -345,6 +364,14 @@
     }
   },
   "kv_split": {
+    "D_EQ_192.Q_LEQ_1.DT_bf16_bf16": {
+      "MIN_SEGMENTS": 8,
+      "SEGMENTS_PER_CU": 4,
+      "MAX_SEGMENTS": 128,
+      "SEGMENT_TILE_MAX": 64,
+      "TILE_SIZE_MIN": 64,
+      "TILE_SIZE_MAX": 64
+    },
     "D_EQ_192.DT_bf16_bf16": {
       "MIN_SEGMENTS": 8,
       "SEGMENTS_PER_CU": 16,
